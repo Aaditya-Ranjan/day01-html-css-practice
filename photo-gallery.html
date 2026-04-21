@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Photo Gallery – Flexbox</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #111;
+      --text: #f0f0f0;
+      --muted: #888;
+      --accent: #f5c842;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid #1e1e1e;
+    }
+    header h1 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; }
+    .filter-tabs { display: flex; gap: 0.6rem; }
+    .filter-tabs button {
+      background: #1e1e1e;
+      border: none;
+      color: var(--muted);
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-tabs button.active, .filter-tabs button:hover {
+      background: var(--accent);
+      color: #000;
+    }
+
+    /* Gallery wrapper */
+    .gallery-wrapper {
+      padding: 2.5rem 3rem;
+    }
+    .gallery-header {
+      margin-bottom: 2rem;
+    }
+    .gallery-header h2 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; }
+    .gallery-header p { color: var(--muted); font-size: 0.9rem; margin-top: 0.4rem; }
+
+    /* Flex gallery rows */
+    .gallery-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .photo-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #1a1a1a;
+    }
+    .photo-item:hover .overlay { opacity: 1; }
+    .photo-item:hover .photo-placeholder { transform: scale(1.05); }
+
+    /* Flex sizing variations */
+    .photo-item.wide { flex: 2; }
+    .photo-item.normal { flex: 1; }
+    .photo-item.tall { min-height: 300px; }
+    .photo-item.short { min-height: 180px; }
+
+    /* Placeholder colored blocks (represent real images) */
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.2rem;
+      transition: transform 0.4s ease;
+    }
+
+    .p1 { background: linear-gradient(160deg, #2d3561, #c05c7e, #f3826f); }
+    .p2 { background: linear-gradient(160deg, #0f2027, #203a43, #2c5364); }
+    .p3 { background: linear-gradient(160deg, #134e5e, #71b280); }
+    .p4 { background: linear-gradient(160deg, #f7971e, #ffd200); }
+    .p5 { background: linear-gradient(160deg, #373b44, #4286f4); }
+    .p6 { background: linear-gradient(160deg, #834d9b, #d04ed6); }
+    .p7 { background: linear-gradient(160deg, #1a1a2e, #16213e, #0f3460); }
+    .p8 { background: linear-gradient(160deg, #e44d26, #f16529); }
+    .p9 { background: linear-gradient(160deg, #2ecc71, #1abc9c); }
+
+    .photo-emoji { font-size: 2.5rem; align-self: center; margin-bottom: auto; margin-top: 1rem; }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay-content { text-align: center; }
+    .overlay-content p { font-size: 0.8rem; color: #ccc; margin-top: 0.3rem; }
+    .overlay-content h4 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+
+    .photo-caption {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      letter-spacing: 0.04em;
+    }
+
+    /* Info bar */
+    .info-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #1e1e1e;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .info-bar span { color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📸 Gallery</h1>
+    <div class="filter-tabs">
+      <button class="active">All</button>
+      <button>Nature</button>
+      <button>Architecture</button>
+      <button>Abstract</button>
+      <button>Travel</button>
+    </div>
+  </header>
+
+  <div class="gallery-wrapper">
+
+    <div class="gallery-header">
+      <h2>My Photo Collection</h2>
+      <p>A curated collection of moments — flexbox-powered layout with 3 dynamic rows.</p>
+    </div>
+
+    <!-- ROW 1: wide + normal + normal -->
+    <div class="gallery-row">
+      <div class="photo-item wide tall">
+        <div class="photo-placeholder p1">
+          <div class="photo-emoji">🌌</div>
+          <span class="photo-caption">Cosmic Dreams</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content">
+            <h4>Cosmic Dreams</h4>
+            <p>Deep space · Long exposure</p>
+          </div>
+        </div>
+      </div>
+      <div class="photo-item normal tall">
+        <div class="photo-placeholder p2">
+          <div class="photo-emoji">🌊</div>
+          <span class="photo-caption">Ocean Depths</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content">
+            <h4>Ocean Depths</h4>
+            <p>Seascape · Twilight</p>
+          </div>
+        </div>
+      </div>
+      <div class="photo-item normal tall">
+        <div class="photo-placeholder p3">
+          <div class="photo-emoji">🌿</div>
+          <span class="photo-caption">Forest Path</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content">
+            <h4>Forest Path</h4>
+            <p>Nature · Morning mist</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2: normal + normal + wide -->
+    <div class="gallery-row">
+      <div class="photo-item normal short">
+        <div class="photo-placeholder p4">
+          <div class="photo-emoji">🌅</div>
+          <span class="photo-caption">Golden Hour</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content"><h4>Golden Hour</h4><p>Sunrise · Desert</p></div>
+        </div>
+      </div>
+      <div class="photo-item normal short">
+        <div class="photo-placeholder p5">
+          <div class="photo-emoji">🏙️</div>
+          <span class="photo-caption">City Lights</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content"><h4>City Lights</h4><p>Urban · Night</p></div>
+        </div>
+      </div>
+      <div class="photo-item wide short">
+        <div class="photo-placeholder p6">
+          <div class="photo-emoji">🌸</div>
+          <span class="photo-caption">Spring Bloom</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content"><h4>Spring Bloom</h4><p>Macro · Flowers</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 3: three equal -->
+    <div class="gallery-row">
+      <div class="photo-item normal short">
+        <div class="photo-placeholder p7">
+          <div class="photo-emoji">🏔️</div>
+          <span class="photo-caption">Mountain Peak</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content"><h4>Mountain Peak</h4><p>Landscape · Snow</p></div>
+        </div>
+      </div>
+      <div class="photo-item normal short">
+        <div class="photo-placeholder p8">
+          <div class="photo-emoji">🔥</div>
+          <span class="photo-caption">Fire & Light</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content"><h4>Fire & Light</h4><p>Abstract · Warm</p></div>
+        </div>
+      </div>
+      <div class="photo-item normal short">
+        <div class="photo-placeholder p9">
+          <div class="photo-emoji">🌱</div>
+          <span class="photo-caption">New Growth</span>
+        </div>
+        <div class="overlay">
+          <div class="overlay-content"><h4>New Growth</h4><p>Macro · Garden</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-bar">
+      <span>Flexbox Photo Gallery · BridgeLabz Day 01</span>
+      <span>Showing <span>9</span> of 9 photos</span>
+    </div>
+
+  </div>
+
+</body>
+</html>

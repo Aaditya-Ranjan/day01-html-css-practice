@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Card Layout – Flexbox</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f6f5f1;
+      --ink: #1a1a1a;
+      --muted: #888;
+      --border: #e0ddd6;
+      --card: #fff;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); padding: 0; }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: var(--ink);
+      color: #fff;
+    }
+    .topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; }
+    .topbar-search {
+      background: #2a2a2a;
+      border: none;
+      border-radius: 20px;
+      padding: 0.5rem 1.2rem;
+      color: #ccc;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      width: 220px;
+    }
+
+    /* Page wrapper */
+    .page { padding: 3rem; }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+    }
+    .page-heading h1 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; }
+    .page-heading p { color: var(--muted); font-size: 0.85rem; margin-top: 0.3rem; }
+    .sort-btn {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 0.45rem 1rem;
+      font-size: 0.78rem;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+    .sort-btn:hover { background: var(--ink); color: #fff; }
+
+    /* Featured card */
+    .featured-card {
+      display: flex;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+      min-height: 200px;
+    }
+    .featured-badge {
+      width: 220px;
+      min-width: 220px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+    .featured-body { padding: 2rem; display: flex; flex-direction: column; justify-content: center; }
+    .featured-tag {
+      background: #4f46e5;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.7rem;
+      border-radius: 20px;
+      width: fit-content;
+      margin-bottom: 0.8rem;
+    }
+    .featured-body h2 { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+    .featured-body p { color: #aaa; font-size: 0.88rem; margin-top: 0.5rem; font-weight: 300; max-width: 500px; }
+    .featured-meta { display: flex; gap: 1.5rem; margin-top: 1.2rem; }
+    .featured-meta span { font-size: 0.75rem; color: #777; }
+    .featured-meta strong { color: #ddd; }
+
+    /* Card grid */
+    .card-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    /* Each card ~30% wide (3 per row) */
+    .card {
+      flex: 1 1 calc(33.333% - 1rem);
+      min-width: 260px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .card:hover {
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+      transform: translateY(-4px);
+    }
+
+    .card-img {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+    .c1 { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+    .c2 { background: linear-gradient(135deg, #a1c4fd, #c2e9fb); }
+    .c3 { background: linear-gradient(135deg, #d4fc79, #96e6a1); }
+    .c4 { background: linear-gradient(135deg, #fbc2eb, #a6c1ee); }
+    .c5 { background: linear-gradient(135deg, #ffeaa7, #dfe6e9); }
+    .c6 { background: linear-gradient(135deg, #fd79a8, #e17055); }
+
+    .card-body { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; gap: 0.4rem; }
+    .card-category {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      color: #4f46e5;
+    }
+    .card-body h3 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; }
+    .card-body p { font-size: 0.8rem; color: var(--muted); font-weight: 300; flex: 1; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+    .card-avatar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .avatar-dot {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: #fff;
+      font-weight: 700;
+    }
+    .card-likes {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* Bottom note */
+    .bottom-note {
+      text-align: center;
+      margin-top: 2.5rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-logo">DevCards</div>
+    <input class="topbar-search" placeholder="🔍  Search articles..." />
+  </div>
+
+  <div class="page">
+
+    <div class="page-heading">
+      <div>
+        <h1>Latest Articles</h1>
+        <p>Handpicked tech reads for developers — powered by Flexbox Cards</p>
+      </div>
+      <button class="sort-btn">Sort by: Latest ↓</button>
+    </div>
+
+    <!-- FEATURED CARD -->
+    <div class="featured-card">
+      <div class="featured-badge">🚀</div>
+      <div class="featured-body">
+        <span class="featured-tag">⭐ Featured</span>
+        <h2>Building Scalable Spring Boot Microservices</h2>
+        <p>A deep-dive into designing production-grade microservices with Spring Boot 3, Docker, Redis caching, and RabbitMQ message queues.</p>
+        <div class="featured-meta">
+          <span><strong>Aaditya</strong> · Author</span>
+          <span><strong>Apr 10, 2025</strong></span>
+          <span><strong>18 min</strong> read</span>
+          <span>❤️ <strong>142</strong> likes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD GRID -->
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-img c1">☕</div>
+        <div class="card-body">
+          <span class="card-category">Java</span>
+          <h3>TDD with JUnit 5 & Mockito</h3>
+          <p>Write tests before code. Learn the red-green-refactor cycle with JUnit 5 and Mockito mocks.</p>
+        </div>
+        <div class="card-footer">
+          <div class="card-avatar">
+            <div class="avatar-dot">AA</div>
+            <span>Aaditya</span>
+          </div>
+          <div class="card-likes">❤️ 87</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img c2">🔐</div>
+        <div class="card-body">
+          <span class="card-category">Security</span>
+          <h3>JWT Auth in Spring Security</h3>
+          <p>Implement stateless authentication with JWT tokens, custom filters, and role-based access control.</p>
+        </div>
+        <div class="card-footer">
+          <div class="card-avatar">
+            <div class="avatar-dot" style="background:linear-gradient(135deg,#00b09b,#96c93d)">RS</div>
+            <span>Ravi S.</span>
+          </div>
+          <div class="card-likes">❤️ 203</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img c3">🌿</div>
+        <div class="card-body">
+          <span class="card-category">CSS</span>
+          <h3>CSS Flexbox — The Complete Guide</h3>
+          <p>Master flex containers, flex items, alignment axes, and responsive layouts from scratch.</p>
+        </div>
+        <div class="card-footer">
+          <div class="card-avatar">
+            <div class="avatar-dot" style="background:linear-gradient(135deg,#f093fb,#f5576c)">PK</div>
+            <span>Priya K.</span>
+          </div>
+          <div class="card-likes">❤️ 314</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img c4">🧠</div>
+        <div class="card-body">
+          <span class="card-category">AI / ML</span>
+          <h3>Transfer Learning with MobileNetV2</h3>
+          <p>Repurpose pre-trained CNNs for custom image classification tasks with fine-tuning strategies.</p>
+        </div>
+        <div class="card-footer">
+          <div class="card-avatar">
+            <div class="avatar-dot">AA</div>
+            <span>Aaditya</span>
+          </div>
+          <div class="card-likes">❤️ 56</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img c5">🗄️</div>
+        <div class="card-body">
+          <span class="card-category">Database</span>
+          <h3>Spring Data JPA — From Zero</h3>
+          <p>Repositories, custom queries, relationships, and H2 in-memory database for fast testing.</p>
+        </div>
+        <div class="card-footer">
+          <div class="card-avatar">
+            <div class="avatar-dot" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">MN</div>
+            <span>Meena N.</span>
+          </div>
+          <div class="card-likes">❤️ 129</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img c6">⚡</div>
+        <div class="card-body">
+          <span class="card-category">Git</span>
+          <h3>Git Flow for Team Projects</h3>
+          <p>Branch strategies, --no-ff merges, feature/release branches, and commit message conventions.</p>
+        </div>
+        <div class="card-footer">
+          <div class="card-avatar">
+            <div class="avatar-dot" style="background:linear-gradient(135deg,#f7971e,#ffd200)">BS</div>
+            <span>Balaji S.</span>
+          </div>
+          <div class="card-likes">❤️ 178</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bottom-note">Flexbox Card Layout · BridgeLabz Day 01 · Built by Aaditya</div>
+
+  </div>
+</body>
+</html>
