@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website Layout – Flexbox</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f1eb;
+      --ink: #1a1a1a;
+      --accent: #e05c2a;
+      --muted: #888;
+      --card: #fff;
+      --border: #ddd;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2.5rem;
+      background: var(--ink);
+      color: #fff;
+    }
+    header .logo { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+    header nav { display: flex; gap: 1.5rem; list-style: none; }
+    header nav a { color: #aaa; text-decoration: none; font-size: 0.85rem; letter-spacing: 0.05em; transition: color 0.2s; }
+    header nav a:hover { color: var(--accent); }
+
+    /* ── BODY FLEX CONTAINER ── */
+    .page-body {
+      display: flex;
+      flex: 1;
+      gap: 0;
+    }
+
+    /* ── SIDEBAR ── */
+    aside {
+      width: 240px;
+      min-width: 240px;
+      background: var(--ink);
+      color: #ccc;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    aside .sidebar-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    aside a {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: #888;
+      font-size: 0.88rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+    aside a:hover, aside a.active { background: #2a2a2a; color: #fff; }
+    aside a.active { color: var(--accent); }
+    aside .icon { font-size: 1rem; }
+
+    /* ── MAIN CONTENT ── */
+    main {
+      flex: 1;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .page-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+    .page-subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.3rem; }
+
+    /* Stats row */
+    .stats-row {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .stat-card {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      border-radius: 8px;
+    }
+    .stat-card .label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .stat-card .value { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-top: 0.3rem; }
+    .stat-card .change { font-size: 0.75rem; color: #3b9e6a; margin-top: 0.2rem; }
+
+    /* Content + aside panel */
+    .content-row {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+    .articles { flex: 1.6; display: flex; flex-direction: column; gap: 1rem; }
+    .article-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.4rem;
+      border-radius: 8px;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      transition: box-shadow 0.2s;
+    }
+    .article-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .article-thumb {
+      width: 60px; height: 60px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent), #f0a070);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .article-item h4 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; }
+    .article-item p { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+    .article-meta { font-size: 0.7rem; color: #bbb; margin-top: 0.4rem; }
+
+    .right-panel { flex: 1; display: flex; flex-direction: column; gap: 1rem; }
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.4rem;
+      border-radius: 8px;
+    }
+    .panel-card h4 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 1rem; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tag { background: var(--bg); border: 1px solid var(--border); padding: 0.3rem 0.7rem; font-size: 0.72rem; border-radius: 20px; color: var(--ink); }
+    .tag:hover { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      color: #555;
+      text-align: center;
+      padding: 1rem 2rem;
+      font-size: 0.78rem;
+    }
+    footer span { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">TechBlog</div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Articles</a>
+      <a href="#">Topics</a>
+      <a href="#">About</a>
+    </nav>
+  </header>
+
+  <div class="page-body">
+
+    <!-- SIDEBAR -->
+    <aside>
+      <div class="sidebar-title">Navigation</div>
+      <a href="#" class="active"><span class="icon">🏠</span> Dashboard</a>
+      <a href="#"><span class="icon">📝</span> Articles</a>
+      <a href="#"><span class="icon">🗂️</span> Categories</a>
+      <a href="#"><span class="icon">👥</span> Authors</a>
+      <a href="#"><span class="icon">📊</span> Analytics</a>
+      <a href="#"><span class="icon">⚙️</span> Settings</a>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Welcome back, Aaditya! Here's what's happening today.</div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="label">Total Articles</div>
+          <div class="value">128</div>
+          <div class="change">↑ 12 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Page Views</div>
+          <div class="value">24.5k</div>
+          <div class="change">↑ 8% from last week</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Subscribers</div>
+          <div class="value">3,210</div>
+          <div class="change">↑ 45 new today</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Comments</div>
+          <div class="value">892</div>
+          <div class="change">↑ 23 awaiting reply</div>
+        </div>
+      </div>
+
+      <!-- ARTICLES + SIDE PANEL -->
+      <div class="content-row">
+        <div class="articles">
+          <h3 style="font-family:'Syne',sans-serif; font-size:1rem; font-weight:700;">Recent Articles</h3>
+          <div class="article-item">
+            <div class="article-thumb">☕</div>
+            <div>
+              <h4>Getting Started with Spring Boot 3</h4>
+              <p>A complete guide to building REST APIs with Spring Boot, JPA, and Swagger.</p>
+              <div class="article-meta">Apr 10, 2025 · 8 min read</div>
+            </div>
+          </div>
+          <div class="article-item">
+            <div class="article-thumb" style="background:linear-gradient(135deg,#4a90e2,#81b3f5);">🔐</div>
+            <div>
+              <h4>JWT Authentication with Spring Security</h4>
+              <p>Secure your REST APIs using JSON Web Tokens and custom filter chains.</p>
+              <div class="article-meta">Apr 8, 2025 · 11 min read</div>
+            </div>
+          </div>
+          <div class="article-item">
+            <div class="article-thumb" style="background:linear-gradient(135deg,#7b4fd4,#b39ddb);">🤖</div>
+            <div>
+              <h4>Gesture Recognition with MobileNetV2</h4>
+              <p>Real-time hand gesture detection using MediaPipe and transfer learning.</p>
+              <div class="article-meta">Apr 3, 2025 · 14 min read</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-panel">
+          <div class="panel-card">
+            <h4>Popular Tags</h4>
+            <div class="tag-list">
+              <span class="tag">Java</span>
+              <span class="tag">Spring Boot</span>
+              <span class="tag">REST API</span>
+              <span class="tag">Flexbox</span>
+              <span class="tag">CSS</span>
+              <span class="tag">Deep Learning</span>
+              <span class="tag">TDD</span>
+              <span class="tag">Git</span>
+            </div>
+          </div>
+          <div class="panel-card">
+            <h4>Quick Stats</h4>
+            <p style="font-size:0.82rem;color:var(--muted);">Last login: Today, 9:41 AM</p>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0.4rem;">Storage used: 48% of 5GB</p>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0.4rem;">Active sessions: 1</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <footer>
+    Flexbox Website Layout · BridgeLabz Day 01 · Built by <span>Aaditya</span>
+  </footer>
+
+</body>
+</html>

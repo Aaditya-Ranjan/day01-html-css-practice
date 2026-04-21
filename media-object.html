@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Media Object Layout – Flexbox</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #fafaf9;
+      --ink: #1a1a1a;
+      --muted: #9a9a9a;
+      --accent: #2563eb;
+      --border: #e5e5e3;
+      --card: #fff;
+      --like: #e53e3e;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); }
+
+    /* Page layout */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    /* Page title */
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+    .page-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ─── MEDIA OBJECT ─── */
+    /*
+      Pattern: [MEDIA] + [BODY]
+      Media (avatar/image) is fixed-width, body grows to fill remaining space.
+      Used in: comment threads, notifications, tweets, chat messages, activity feeds.
+    */
+    .media {
+      display: flex;           /* flex container */
+      gap: 1rem;               /* space between image and body */
+      align-items: flex-start; /* top-align both columns */
+      padding: 1.4rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      transition: box-shadow 0.2s;
+    }
+    .media:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+
+    /* Media image — fixed width, does NOT grow */
+    .media-img {
+      flex-shrink: 0;           /* IMPORTANT: don't shrink the avatar */
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .media-img.lg {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      font-size: 2rem;
+    }
+
+    /* Media body — grows to fill remaining space */
+    .media-body {
+      flex: 1;                  /* takes all remaining width */
+      min-width: 0;             /* prevents overflow in flex children */
+    }
+
+    .media-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .media-heading h4 { font-family: 'Syne', sans-serif; font-size: 0.92rem; font-weight: 700; }
+    .media-heading time { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+
+    .media-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+    .media-meta span { color: var(--accent); }
+
+    .media-text {
+      font-size: 0.88rem;
+      color: #444;
+      line-height: 1.6;
+      margin-top: 0.6rem;
+      font-weight: 300;
+    }
+
+    /* Actions row inside media body */
+    .media-actions {
+      display: flex;
+      gap: 1.2rem;
+      margin-top: 0.9rem;
+    }
+    .action-btn {
+      background: none;
+      border: none;
+      font-size: 0.76rem;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0;
+      transition: color 0.2s;
+    }
+    .action-btn:hover { color: var(--accent); }
+    .action-btn.like:hover { color: var(--like); }
+
+    /* Nested media — replies/threads */
+    .media-replies {
+      margin-top: 1rem;
+      padding-left: 1.5rem;
+      border-left: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .media.reply {
+      background: var(--bg);
+      border-color: transparent;
+      padding: 0.9rem;
+      box-shadow: none;
+    }
+    .media.reply:hover { box-shadow: none; background: #f0f0ee; }
+
+    /* Notification variant */
+    .media.notification {
+      border-left: 3px solid var(--accent);
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .media.notification .media-text { color: #333; }
+
+    /* Alert/warning variant */
+    .media.warning {
+      border-left: 3px solid #f59e0b;
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    /* Section labels */
+    .section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 2rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f0f0ee;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+      font-family: 'DM Sans', monospace;
+      line-height: 1.7;
+    }
+    .note strong { color: var(--accent); }
+
+    /* Avatar colors */
+    .av-blue   { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+    .av-green  { background: linear-gradient(135deg, #059669, #10b981); }
+    .av-orange { background: linear-gradient(135deg, #ea580c, #f59e0b); }
+    .av-pink   { background: linear-gradient(135deg, #db2777, #ec4899); }
+    .av-teal   { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+    .av-card   { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+
+    /* Article thumbnail variant */
+    .media-thumb {
+      flex-shrink: 0;
+      width: 80px;
+      height: 70px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    /* Footer */
+    .page-footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1 class="page-title">Media Object Layout</h1>
+  <p class="page-sub">
+    The <strong>media object</strong> is a classic CSS pattern: a fixed image/avatar on the left + a flexible
+    text body on the right. Built entirely with <strong>Flexbox</strong>. BridgeLabz Day 01.
+  </p>
+
+  <div class="note">
+    <strong>Pattern:</strong> <code>display: flex</code> on the container.
+    <code>flex-shrink: 0</code> on the image. <code>flex: 1</code> on the body.
+    Works for comments, notifications, feeds, and chat messages.
+  </div>
+
+  <!-- ─── COMMENT THREAD ─── -->
+  <div class="section-label">Comment Thread</div>
+
+  <div class="media">
+    <div class="media-img av-blue">AA</div>
+    <div class="media-body">
+      <div class="media-heading">
+        <h4>Aaditya Arora</h4>
+        <time>2 hours ago</time>
+      </div>
+      <div class="media-meta"><span>@aaditya</span> · BridgeLabz Trainee</div>
+      <p class="media-text">
+        Just finished the Flexbox media object layout for Day 01. It's such a clean pattern —
+        <code>flex-shrink: 0</code> on the avatar and <code>flex: 1</code> on the body. Scales perfectly!
+      </p>
+      <div class="media-actions">
+        <button class="action-btn like">❤️ 14 Likes</button>
+        <button class="action-btn">💬 Reply</button>
+        <button class="action-btn">🔗 Share</button>
+      </div>
+
+      <!-- Nested replies -->
+      <div class="media-replies">
+        <div class="media reply">
+          <div class="media-img av-green" style="width:36px;height:36px;font-size:0.9rem;flex-shrink:0;">RS</div>
+          <div class="media-body">
+            <div class="media-heading">
+              <h4>Ravi S.</h4>
+              <time>1 hr ago</time>
+            </div>
+            <p class="media-text">Nice work! Don't forget <code>min-width: 0</code> on the body to prevent overflow.</p>
+          </div>
+        </div>
+        <div class="media reply">
+          <div class="media-img av-pink" style="width:36px;height:36px;font-size:0.9rem;flex-shrink:0;">BS</div>
+          <div class="media-body">
+            <div class="media-heading">
+              <h4>Balaji Sapkal</h4>
+              <time>45 min ago</time>
+            </div>
+            <p class="media-text">Good submission! Push it to GitHub with a proper commit message. ✅</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NOTIFICATIONS ─── -->
+  <div class="section-label">Notifications</div>
+
+  <div class="media notification">
+    <div class="media-img av-teal" style="width:38px;height:38px;font-size:1rem;flex-shrink:0;">🔔</div>
+    <div class="media-body">
+      <div class="media-heading">
+        <h4>New Assignment Posted</h4>
+        <time>Just now</time>
+      </div>
+      <p class="media-text">Balaji Sapkal posted <strong>Day 02 Practice Problems</strong> — CSS Grid Layout.</p>
+    </div>
+  </div>
+
+  <div class="media warning">
+    <div class="media-img av-orange" style="width:38px;height:38px;font-size:1rem;flex-shrink:0;">⚠️</div>
+    <div class="media-body">
+      <div class="media-heading">
+        <h4>Submission Deadline</h4>
+        <time>Today 11:59 PM</time>
+      </div>
+      <p class="media-text">Day 01 Practice Problems are due tonight. Make sure your code is pushed to GIT!</p>
+    </div>
+  </div>
+
+  <!-- ─── ARTICLE LIST ─── -->
+  <div class="section-label">Article List (Media with Thumbnail)</div>
+
+  <div class="media">
+    <div class="media-thumb av-card">☕</div>
+    <div class="media-body">
+      <div class="media-heading">
+        <h4>Spring Boot 3 REST API Tutorial</h4>
+        <time>Apr 8</time>
+      </div>
+      <div class="media-meta">By <span>Aaditya</span> · 18 min read · <span>Spring Boot</span></div>
+      <p class="media-text">Complete guide to building a REST API with Spring Boot 3, JPA, Swagger, and H2 database.</p>
+    </div>
+  </div>
+
+  <div class="media">
+    <div class="media-thumb" style="background:linear-gradient(135deg,#10b981,#059669);flex-shrink:0;width:80px;height:70px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2rem;">🌿</div>
+    <div class="media-body">
+      <div class="media-heading">
+        <h4>CSS Flexbox Deep Dive</h4>
+        <time>Apr 10</time>
+      </div>
+      <div class="media-meta">By <span>Priya K.</span> · 9 min read · <span>CSS</span></div>
+      <p class="media-text">Everything you need to know about flex containers, flex items, alignment, and responsive design.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    Media Object Layout · BridgeLabz Day 01 · Built with CSS Flexbox by Aaditya
+  </div>
+
+</div>
+</body>
+</html>
